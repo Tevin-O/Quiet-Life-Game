@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Quiet Life</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf7f2;
+    --brown: #6b4c35;
+    --dark-brown: #3d2b1f;
+    --sage: #7a9e7e;
+    --dusty-rose: #c9846a;
+    --gold: #c4a265;
+    --muted: #9e8e7e;
+    --paper: #ede8df;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--cream);
+    color: var(--dark-brown);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(196,162,101,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(122,158,126,0.08) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  }
+
+  #game-wrapper {
+    max-width: 680px;
+    width: 100%;
+    position: relative;
+  }
+
+  /* Title screen */
+  #title-screen {
+    text-align: center;
+    padding: 60px 40px;
+    background: var(--warm-white);
+    border-radius: 4px;
+    border: 1px solid rgba(107,76,53,0.15);
+    box-shadow: 0 8px 40px rgba(61,43,31,0.08), 0 2px 8px rgba(61,43,31,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #title-screen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--dusty-rose), var(--gold), var(--sage));
+  }
+
+  .title-deco {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(42px, 8vw, 64px);
+    font-weight: 600;
+    color: var(--dark-brown);
+    line-height: 1.1;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+
+  .subtitle {
+    font-family: 'Lora', serif;
+    font-style: italic;
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+
+  .title-art {
+    font-size: 52px;
+    margin-bottom: 28px;
+    display: block;
+    filter: saturate(0.8);
+  }
+
+  /* Scene card */
+  #scene-card {
+    background: var(--warm-white);
+    border-radius: 4px;
+    border: 1px solid rgba(107,76,53,0.15);
+    box-shadow: 0 8px 40px rgba(61,43,31,0.08), 0 2px 8px rgba(61,43,31,0.04);
+    overflow: hidden;
+    display: none;
+    position: relative;
+  }
+
+  .scene-header {
+    padding: 18px 32px 14px;
+    border-bottom: 1px solid rgba(107,76,53,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+  }
+
+  .scene-location {
+    font-family: 'Caveat', cursive;
+    font-size: 16px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .scene-emoji {
+    font-size: 20px;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+  }
+
+  .stat {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: var(--brown);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .scene-body {
+    padding: 40px 40px 32px;
+  }
+
+  .scene-day {
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .scene-text {
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--dark-brown);
+    margin-bottom: 12px;
+  }
+
+  .scene-text em {
+    color: var(--brown);
+    font-style: italic;
+  }
+
+  .speaker {
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: var(--dusty-rose);
+    margin-bottom: 4px;
+    margin-top: 20px;
+  }
+
+  .dialogue {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--dark-brown);
+    padding-left: 16px;
+    border-left: 2px solid rgba(201,132,106,0.3);
+    margin-bottom: 8px;
+    font-style: italic;
+  }
+
+  .choices {
+    padding: 0 40px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .choice-btn {
+    background: transparent;
+    border: 1.5px solid rgba(107,76,53,0.2);
+    border-radius: 3px;
+    padding: 14px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    color: var(--dark-brown);
+    line-height: 1.5;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    transform: scaleY(0);
+    transition: transform 0.2s ease;
+  }
+
+  .choice-btn:hover {
+    background: rgba(196,162,101,0.06);
+    border-color: var(--gold);
+    transform: translateX(4px);
+  }
+
+  .choice-btn:hover::before {
+    transform: scaleY(1);
+  }
+
+  .choice-btn:active {
+    transform: translateX(4px) scale(0.99);
+  }
+
+  .choice-label {
+    font-family: 'Caveat', cursive;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  /* Ending card */
+  .ending-badge {
+    display: inline-block;
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  .ending-happy { background: rgba(122,158,126,0.15); color: var(--sage); border: 1px solid rgba(122,158,126,0.3); }
+  .ending-bittersweet { background: rgba(196,162,101,0.15); color: var(--gold); border: 1px solid rgba(196,162,101,0.3); }
+  .ending-cozy { background: rgba(201,132,106,0.15); color: var(--dusty-rose); border: 1px solid rgba(201,132,106,0.3); }
+
+  /* Buttons */
+  .btn-primary {
+    display: inline-block;
+    background: var(--dark-brown);
+    color: var(--cream);
+    font-family: 'Lora', serif;
+    font-size: 14px;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    background: var(--brown);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(61,43,31,0.2);
+  }
+
+  .btn-secondary {
+    display: inline-block;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Caveat', cursive;
+    font-size: 15px;
+    padding: 10px 24px;
+    border: 1.5px solid rgba(107,76,53,0.2);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    margin-left: 10px;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--brown);
+    color: var(--brown);
+  }
+
+  /* Progress dots */
+  .progress {
+    display: flex;
+    gap: 6px;
+    padding: 0 40px 20px;
+    align-items: center;
+  }
+
+  .progress-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(107,76,53,0.15);
+    transition: all 0.3s;
+  }
+
+  .progress-dot.done { background: var(--gold); }
+  .progress-dot.current { background: var(--dusty-rose); width: 18px; border-radius: 3px; }
+
+  /* Fade animation */
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in { animation: fadeIn 0.5s ease forwards; }
+
+  /* Notebook decoration */
+  .notebook-lines {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: repeating-linear-gradient(
+      transparent,
+      transparent 27px,
+      var(--brown) 27px,
+      var(--brown) 28px
+    );
+    background-position: 0 52px;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--dusty-rose), var(--gold));
+    margin: 24px auto;
+    border-radius: 1px;
+  }
+
+  @media (max-width: 520px) {
+    .scene-body, .choices { padding-left: 24px; padding-right: 24px; }
+    .scene-header { padding-left: 24px; padding-right: 24px; }
+    h1 { font-size: 40px; }
+    #title-screen { padding: 40px 24px; }
+    .progress { padding-left: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game-wrapper">
+
+  <!-- TITLE SCREEN -->
+  <div id="title-screen">
+    <div class="notebook-lines"></div>
+    <p class="title-deco">✦ an interactive story ✦</p>
+    <span class="title-art">🌿</span>
+    <h1>A Quiet Life</h1>
+    <p class="subtitle">You've just moved to Millbrook — a town small enough<br>that everyone knows your name by Tuesday.</p>
+    <div class="divider"></div>
+    <p class="scene-text" style="margin-bottom:32px; color: var(--muted); font-size:14px;">
+      Make choices. Tend relationships. Find your place.<br>
+      <em>Some days, the smallest things matter most.</em>
+    </p>
+    <button class="btn-primary" onclick="startGame()">Begin your story →</button>
+  </div>
+
+  <!-- SCENE CARD -->
+  <div id="scene-card">
+    <div class="scene-header">
+      <div>
+        <div class="scene-location" id="scene-location">📍 Millbrook</div>
+      </div>
+      <div class="stats-bar">
+        <div class="stat" id="stat-connections" title="Connections">🤝 <span id="connections-val">0</span></div>
+        <div class="stat" id="stat-warmth" title="Warmth">☀️ <span id="warmth-val">0</span></div>
+        <div class="stat" id="stat-solitude" title="Solitude">🌙 <span id="solitude-val">0</span></div>
+      </div>
+    </div>
+
+    <div class="scene-body fade-in" id="scene-body">
+      <!-- filled dynamically -->
+    </div>
+
+    <div class="progress" id="progress-bar"></div>
+
+    <div class="choices" id="choices-container">
+      <!-- filled dynamically -->
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =====================
+// GAME STATE
+// =====================
+let state = {
+  scene: null,
+  day: 1,
+  connections: 0,
+  warmth: 0,
+  solitude: 0,
+  history: [],
+  flags: {},
+  sceneCount: 0,
+  maxScenes: 12
+};
+
+function flag(k) { return !!state.flags[k]; }
+function setFlag(k) { state.flags[k] = true; }
+
+// =====================
+// SCENES
+// =====================
+const scenes = {
+
+  // ── ARRIVAL ──────────────────────────────────────────────
+  arrival: {
+    location: "📦 Your New Place · Millbrook",
+    day: "Day 1 · Morning",
+    text: [
+      `The moving truck pulls away, leaving behind a silence so complete you can hear the birds arguing in the oak tree out front. Your new cottage smells like cedar and old books — not unpleasantly.`,
+      `Three boxes sit unpacked. A key is on the counter. Through the window, a quiet lane lined with maples stretches toward the center of town.`,
+      `<em>What do you do first?</em>`
+    ],
+    choices: [
+      { text: "Walk to the town bakery — you smelled it on the drive in.", label: "Explore", next: "bakery_morning", effects: { warmth: 1 } },
+      { text: "Unpack your books first. That always makes a place feel like home.", label: "Settle In", next: "unpack_books", effects: { solitude: 1 } },
+      { text: "Sit on the porch with a cup of tea and just... breathe.", label: "Rest", next: "porch_tea", effects: { warmth: 1, solitude: 1 } }
+    ]
+  },
+
+  // ── BAKERY ───────────────────────────────────────────────
+  bakery_morning: {
+    location: "🥐 Hazel's Bakery · Main Street",
+    day: "Day 1 · Late Morning",
+    text: [
+      `The bakery is everything a bakery should be: flour-dusted aprons, a glass case full of improbable things (a lavender scone? yes please), and a chalkboard menu that hasn't been fully erased since autumn.`,
+      `Behind the counter stands a tall woman with silver-streaked hair and reading glasses pushed up on her head.`
+    ],
+    speaker: "Hazel",
+    dialogue: `"Oh! You must be the one who took the Keating cottage. I heard the truck this morning — sound carries something awful down Elm Street. Welcome to Millbrook. Now. What can I get you?"`,
+    choices: [
+      { text: `"The lavender scone, please. And — do you have recommendations for someone brand new here?"`, label: "Ask for advice", next: "hazel_advice", effects: { connections: 1, warmth: 1 }, flag: "met_hazel" },
+      { text: `"Just a coffee, please. I'm still waking up."`, label: "Keep it simple", next: "hazel_coffee", effects: { connections: 1 }, flag: "met_hazel" },
+      { text: `"Actually — would you happen to need any help around here? I'm looking to get involved."`, label: "Offer help", next: "hazel_help", effects: { connections: 2, warmth: 1 }, flag: "helped_hazel" }
+    ]
+  },
+
+  hazel_advice: {
+    location: "🥐 Hazel's Bakery · Main Street",
+    day: "Day 1 · Late Morning",
+    text: [
+      `Hazel leans on the counter with the practiced ease of someone who has given advice for decades.`
+    ],
+    speaker: "Hazel",
+    dialogue: `"Three things. Go to the farmer's market on Saturday — everyone goes. Avoid Mr. Okafor's driveway, he's touchy about it for reasons no one can fully explain. And if you want a friend, talk to my neighbor Petra. She paints and she's lonely, though she'd never say so."`,
+    choices: [
+      { text: "Thank her and make a mental note about Petra.", label: "Remember Petra", next: "main_street_walk", effects: { warmth: 1 }, flag: "knows_petra" },
+      { text: "Ask about the farmer's market and what she sells there.", label: "Learn more", next: "hazel_market_talk", effects: { connections: 1, warmth: 1 } }
+    ]
+  },
+
+  hazel_market_talk: {
+    location: "🥐 Hazel's Bakery · Main Street",
+    day: "Day 1 · Late Morning",
+    text: [
+      `Hazel lights up. The market is clearly her favorite subject.`
+    ],
+    speaker: "Hazel",
+    dialogue: `"Oh, I do the cinnamon rolls — three dozen, gone in an hour. The Vásquez family brings the best tomatoes you've ever tasted, and old Mr. Cheung sells honey. He'll talk your ear off about bees if you let him, which I recommend."`,
+    choices: [
+      { text: "Make a plan to go to the Saturday market.", label: "Plan ahead", next: "main_street_walk", effects: { warmth: 1 }, flag: "market_planned" }
+    ]
+  },
+
+  hazel_coffee: {
+    location: "🥐 Hazel's Bakery · Main Street",
+    day: "Day 1 · Late Morning",
+    text: [
+      `She pours it without fuss — a proper cup, not a paper one.`
+    ],
+    speaker: "Hazel",
+    dialogue: `"New places are a lot. Take your time finding your feet. The town will still be here tomorrow."`,
+    text2: `You sit by the window and watch Millbrook wake up. A man walks a very slow dog. Two kids race on bikes. A woman with a paint-stained jacket hurries past — she glances in, then away.`,
+    choices: [
+      { text: "Finish your coffee and wander down the street.", label: "Explore", next: "main_street_walk", effects: { warmth: 1 } },
+      { text: "Go back and ask if that was someone you should know.", label: "Curious", next: "hazel_petra_mention", effects: { connections: 1 }, flag: "knows_petra" }
+    ]
+  },
+
+  hazel_petra_mention: {
+    location: "🥐 Hazel's Bakery · Main Street",
+    day: "Day 1 · Late Morning",
+    text: [
+      `Hazel glances out the window after the disappearing figure.`
+    ],
+    speaker: "Hazel",
+    dialogue: `"That's Petra. She's — well, she's wonderful, but she takes some time to open up. Her studio is on Birch Lane if you're ever curious. She doesn't mind visitors, even if she pretends otherwise."`,
+    choices: [
+      { text: "File that away and head out to explore.", label: "Noted", next: "main_street_walk", effects: { warmth: 1 } }
+    ]
+  },
+
+  hazel_help: {
+    location: "🥐 Hazel's Bakery · Main Street",
+    day: "Day 1 · Late Morning",
+    text: [
+      `Hazel blinks, then smiles — a real one, not the customer smile.`
+    ],
+    speaker: "Hazel",
+    dialogue: `"Actually... I could use someone on Saturday mornings for the market. Just setting up, helping with the rush. I'd pay you in pastries and occasionally cash."`,
+    text2: `It's not exactly what you meant, but there's something appealing about having somewhere to be on a Saturday.`,
+    choices: [
+      { text: `"Deal. I'll see you Saturday."`, label: "Accept", next: "main_street_walk", effects: { connections: 2, warmth: 1 }, flag: "market_job" },
+      { text: `"Maybe — let me settle in first. But I'll definitely come by Saturday."`, label: "Keep it open", next: "main_street_walk", effects: { connections: 1, warmth: 1 }, flag: "market_planned" }
+    ]
+  },
+
+  // ── UNPACKING ─────────────────────────────────────────────
+  unpack_books: {
+    location: "🏡 The Keating Cottage · Elm Street",
+    day: "Day 1 · Morning",
+    text: [
+      `You open the biggest box and spend two hours arranging books by mood rather than author. Fantasy by the window. Poetry near the lamp. A section for things you've meant to read for years and probably won't.`,
+      `When you're done, the room feels like yours. A knock at the door interrupts the quiet.`
+    ],
+    speaker: "A voice at the door",
+    dialogue: `"Hello? Sorry to bother — I'm from next door. I made too much soup. It happens."`,
+    choices: [
+      { text: "Open the door. Unexpected soup is a gift.", label: "Be open", next: "meet_neighbor_soup", effects: { connections: 1, warmth: 2 } },
+      { text: "Call back that you're settling in, but thank them sincerely.", label: "Polite decline", next: "settle_quiet_day", effects: { solitude: 1 } }
+    ]
+  },
+
+  meet_neighbor_soup: {
+    location: "🏡 Your Doorstep · Elm Street",
+    day: "Day 1 · Midday",
+    text: [
+      `At the door stands a short man in his sixties with kind eyes and a pot of actual soup — lentil, it turns out. He introduces himself as Emile. He's lived next door for thirty-one years.`
+    ],
+    speaker: "Emile",
+    dialogue: `"I find the first week in a new place is the hardest one for eating well. People forget to shop. So. Soup."`,
+    choices: [
+      { text: "Invite him in for a bit.", label: "Invite him in", next: "emile_tea", effects: { connections: 2, warmth: 2 }, flag: "met_emile" },
+      { text: "Take the soup gratefully and exchange names.", label: "Thank him warmly", next: "emile_doorstep", effects: { connections: 1, warmth: 1 }, flag: "met_emile" }
+    ]
+  },
+
+  emile_tea: {
+    location: "🏡 The Keating Cottage",
+    day: "Day 1 · Midday",
+    text: [
+      `He sits at your kitchen table with the ease of someone who has been welcomed into many homes. You find two mugs that aren't still in boxes.`,
+      `He tells you about Millbrook — slowly, as though the town has texture and deserves to be described carefully. He mentions his garden (his great project), his late wife (lightly, without heaviness), and his opinion that the cottage's previous tenant left a very good energy behind.`
+    ],
+    speaker: "Emile",
+    dialogue: `"She was a botanist. Grew things on every windowsill. You may find seeds in unexpected places. Don't throw them away."`,
+    choices: [
+      { text: "Ask about his garden. You'd love to see it sometime.", label: "Show interest", next: "day2_branch", effects: { connections: 1, warmth: 1 }, flag: "emile_garden" },
+      { text: "Tell him a little about why you moved here.", label: "Open up", next: "share_with_emile", effects: { connections: 2, warmth: 1 } }
+    ]
+  },
+
+  share_with_emile: {
+    location: "🏡 The Keating Cottage",
+    day: "Day 1 · Midday",
+    text: [
+      `You find yourself saying more than you expected. About needing quiet. About wanting something slower. He listens without interrupting, which is rarer than it should be.`
+    ],
+    speaker: "Emile",
+    dialogue: `"Yes. I moved here for the same reason, thirty-one years ago. I meant to stay two. The town has a habit of keeping people."`,
+    choices: [
+      { text: "Smile and feel, unexpectedly, hopeful.", label: "Hopeful", next: "day2_branch", effects: { warmth: 2, connections: 1 } }
+    ]
+  },
+
+  emile_doorstep: {
+    location: "🏡 Your Doorstep",
+    day: "Day 1 · Midday",
+    text: [
+      `He hands over the pot, tips his head warmly, and leaves before you can protest that he'll want his pot back.`,
+      `You eat the soup at the kitchen counter, watching the afternoon light move across the floor. It's a good soup. You feel, oddly, less alone.`
+    ],
+    choices: [
+      { text: "Take a walk before the day ends.", label: "Head out", next: "evening_walk", effects: { solitude: 1, warmth: 1 } }
+    ]
+  },
+
+  // ── PORCH TEA ─────────────────────────────────────────────
+  porch_tea: {
+    location: "🏡 Front Porch · Elm Street",
+    day: "Day 1 · Morning",
+    text: [
+      `You find the kettle in the third box you check. You make tea and sit on the porch steps.`,
+      `Millbrook has a good quality of quiet. Not empty — you can hear the distant sound of someone mowing, a radio, birds — but settled. As if the town is comfortable with itself.`,
+      `A girl of about nine pauses on the sidewalk to stare at you with complete unselfconsciousness.`
+    ],
+    speaker: "The girl",
+    dialogue: `"Are you the new person?"`,
+    choices: [
+      { text: `"I am. I'm very new. Do you have advice for me?"`, label: "Charm her", next: "girl_advice", effects: { warmth: 2, connections: 1 }, flag: "met_maya" },
+      { text: `"I am. What's your name?"`, label: "Ask her name", next: "girl_name", effects: { warmth: 1, connections: 1 }, flag: "met_maya" }
+    ]
+  },
+
+  girl_advice: {
+    location: "🏡 Front Porch · Elm Street",
+    day: "Day 1 · Morning",
+    text: [
+      `She considers this seriously.`
+    ],
+    speaker: "The girl",
+    dialogue: `"Don't park on the corner — the Hendersons get mad. The library has good cats but only on Tuesdays. And my grandpa next door is really nice, he just talks a lot about his tomatoes."`,
+    text2: `She bikes away before you can ask more questions. You learn later her name is Maya, and she is Emile's granddaughter.`,
+    choices: [
+      { text: "Appreciate this deeply, and head inside to start settling in.", label: "Begin settling", next: "unpack_after_porch", effects: { warmth: 1 } },
+      { text: "Wander toward town, following her general direction.", label: "Explore", next: "main_street_walk", effects: { warmth: 1 } }
+    ]
+  },
+
+  girl_name: {
+    location: "🏡 Front Porch · Elm Street",
+    day: "Day 1 · Morning",
+    text: [],
+    speaker: "The girl",
+    dialogue: `"Maya. My grandpa lives next door. He's going to bring you soup — he always brings new neighbors soup. Don't tell him I told you."`,
+    choices: [
+      { text: "Promise you won't tell. Ask if she has any other tips.", label: "Ask for tips", next: "girl_advice_follow", effects: { warmth: 1, connections: 1 } },
+      { text: "Thank her and enjoy the rest of your tea as she rides away.", label: "Enjoy the moment", next: "day2_branch", effects: { warmth: 2, solitude: 1 } }
+    ]
+  },
+
+  girl_advice_follow: {
+    location: "🏡 Front Porch",
+    day: "Day 1 · Morning",
+    text: [],
+    speaker: "Maya",
+    dialogue: `"The library cats. That's my main tip. Tuesday afternoons."`,
+    choices: [
+      { text: "You will absolutely be at the library on Tuesday.", label: "Library noted!", next: "day2_branch", effects: { warmth: 1 }, flag: "library_plan" }
+    ]
+  },
+
+  // ── MAIN STREET ───────────────────────────────────────────
+  main_street_walk: {
+    location: "🛖 Main Street · Millbrook",
+    day: "Day 1 · Afternoon",
+    text: [
+      `Millbrook's main street is four blocks long and contains everything you need: a hardware store, a bookshop (closed Mondays, open whenever on other days), a post office, and something called The Nook that could be a café or an antique store or both.`,
+      `A hand-lettered sign in the bookshop window reads: <em>"We have the book you're looking for, even if you don't know what it is yet."</em>`,
+    ],
+    choices: [
+      { text: "Go into The Nook. The ambiguity is irresistible.", label: "Enter the Nook", next: "the_nook", effects: { connections: 1, warmth: 1 } },
+      { text: "Go into the bookshop.", label: "Bookshop", next: "bookshop", effects: { solitude: 1, warmth: 1 } },
+      { text: "Walk the full length of the street and take it all in.", label: "Observe", next: "day2_branch", effects: { solitude: 1, warmth: 1 } }
+    ]
+  },
+
+  the_nook: {
+    location: "☕ The Nook · Main Street",
+    day: "Day 1 · Afternoon",
+    text: [
+      `The Nook is both a café and an antique store, operating in some undeclared harmony. You can buy a latte next to a 1940s bakelite radio. A cat sleeps on a stack of old magazines.`,
+      `Behind the counter, a young man with big round glasses looks up from a crossword.`
+    ],
+    speaker: "The young man",
+    dialogue: `"Five-letter word for 'the smell of rain on dry earth.' You'd think it'd come up more often in crosswords. It doesn't."`,
+    choices: [
+      { text: `"Petrichor."`, label: "Answer him", next: "nook_petrichor", effects: { connections: 2, warmth: 1 }, flag: "met_leo" },
+      { text: "Order a coffee and puzzle over it with him.", label: "Puzzle together", next: "nook_puzzle", effects: { connections: 1, warmth: 1 }, flag: "met_leo" }
+    ]
+  },
+
+  nook_petrichor: {
+    location: "☕ The Nook",
+    day: "Day 1 · Afternoon",
+    text: [
+      `He stares at you, then at the crossword.`
+    ],
+    speaker: "Leo",
+    dialogue: `"That's... eight letters. But I deeply appreciate you. I'm Leo. This is my parents' place. I'm just here for the summer, allegedly. That was three years ago."`,
+    choices: [
+      { text: "Sit and talk a while. This one is interesting.", label: "Stay and chat", next: "leo_chat", effects: { connections: 2, warmth: 1 } },
+      { text: "Get your coffee and find a window seat.", label: "Settle in", next: "day2_branch", effects: { warmth: 1, solitude: 1 } }
+    ]
+  },
+
+  nook_puzzle: {
+    location: "☕ The Nook",
+    day: "Day 1 · Afternoon",
+    text: [
+      `He's delighted to have company in the puzzle. You spend twenty minutes on it before landing on 'petrichor' — which is, you both agree, eight letters and therefore wrong, but spiritually correct. He introduces himself as Leo.`
+    ],
+    choices: [
+      { text: "Stay and learn more about the Nook.", label: "Chat more", next: "leo_chat", effects: { connections: 2, warmth: 1 } },
+      { text: "Head out with your coffee to explore the rest of the street.", label: "Keep exploring", next: "day2_branch", effects: { warmth: 1 } }
+    ]
+  },
+
+  leo_chat: {
+    location: "☕ The Nook",
+    day: "Day 1 · Afternoon",
+    text: [
+      `Leo, it turns out, is excellent company. He knows everyone's history, speaks about the town with affectionate exasperation, and makes your coffee slightly stronger than requested, which is the right call.`
+    ],
+    speaker: "Leo",
+    dialogue: `"The secret to Millbrook is that nothing is really as boring as it looks from the outside. There's more going on than anyone admits. I'm still figuring out what."`,
+    choices: [
+      { text: "Walk home as the afternoon turns golden.", label: "Head home", next: "day2_branch", effects: { warmth: 1, connections: 1 } }
+    ]
+  },
+
+  // ── BOOKSHOP ─────────────────────────────────────────────
+  bookshop: {
+    location: "📚 Millbrook Books · Main Street",
+    day: "Day 1 · Afternoon",
+    text: [
+      `The bookshop is the good kind — organized by feeling rather than genre, with handwritten recommendation cards tucked throughout. An older woman reads behind a desk, not looking up when you enter, which you appreciate.`,
+      `You find a section labeled simply <em>"for when you need to disappear."</em> You pull three books from the shelf.`
+    ],
+    choices: [
+      { text: "Buy all three. You deserve this.", label: "Buy all three", next: "bookshop_splurge", effects: { warmth: 2, solitude: 1 } },
+      { text: "Ask the woman behind the desk which one she'd choose.", label: "Ask for a rec", next: "bookshop_rec", effects: { connections: 1, warmth: 1 } }
+    ]
+  },
+
+  bookshop_splurge: {
+    location: "📚 Millbrook Books",
+    day: "Day 1 · Afternoon",
+    text: [
+      `The woman rings them up without comment, then adds a small postcard to the bag: a watercolor of the town in autumn.`,
+      `"Housewarming," she says simply.`,
+      `You walk home with books under your arm and the feeling that you might, possibly, be okay here.`
+    ],
+    choices: [
+      { text: "Go home and read until dark.", label: "Read the evening away", next: "day2_branch", effects: { solitude: 2, warmth: 1 } }
+    ]
+  },
+
+  bookshop_rec: {
+    location: "📚 Millbrook Books",
+    day: "Day 1 · Afternoon",
+    text: [
+      `She lowers her book and studies you for a moment — not rudely, more the way a librarian assesses a reader.`
+    ],
+    speaker: "The bookseller",
+    dialogue: `"That one. The middle one. It's about a woman who plants a garden after a loss. It's quieter than it sounds and I think you'll understand why I'm recommending it."`,
+    text2: `You buy it without asking how she knew.`,
+    choices: [
+      { text: "Read it on the walk home (not recommended, but you do it anyway).", label: "Read immediately", next: "day2_branch", effects: { solitude: 1, warmth: 2 } }
+    ]
+  },
+
+  // ── DAY 2 ─────────────────────────────────────────────────
+  settle_quiet_day: {
+    location: "🏡 The Cottage · Elm Street",
+    day: "Day 1 · Full Day",
+    text: [
+      `You spend the day entirely alone — unpacking slowly, making the space yours, cooking a simple dinner. It's exactly what you needed.`,
+      `By evening, the cottage feels like a real place. You sleep better than you have in months.`
+    ],
+    choices: [
+      { text: "Wake up ready to actually meet the town.", label: "Day 2 begins", next: "day2_branch", effects: { solitude: 2, warmth: 1 } }
+    ]
+  },
+
+  unpack_after_porch: {
+    location: "🏡 The Cottage",
+    day: "Day 1 · Midday",
+    text: [
+      `You spend the afternoon finding places for things. By evening, the cottage feels settled and soft.`
+    ],
+    choices: [
+      { text: "Begin Day 2.", label: "Next morning", next: "day2_branch", effects: { solitude: 1, warmth: 1 } }
+    ]
+  },
+
+  evening_walk: {
+    location: "🌆 Elm Street · Evening",
+    day: "Day 1 · Evening",
+    text: [
+      `The evening is warm and gold. You walk without destination, learning the shapes of things: the crooked lamppost on the corner, the house with too many wind chimes, the garden that someone has tended into something extraordinary.`,
+      `You feel the town taking up space in you, the way new places do at first — a little disorienting, a little exciting.`
+    ],
+    choices: [
+      { text: "Go home and sleep. Tomorrow is a whole town to discover.", label: "Rest well", next: "day2_branch", effects: { warmth: 1, solitude: 1 } }
+    ]
+  },
+
+  // ── DAY 2 BRANCH ─────────────────────────────────────────
+  day2_branch: {
+    location: "🌤️ Millbrook · Day 2",
+    day: "Day 2 · Morning",
+    text: [
+      `You wake up to the sound of birds and, distantly, a lawnmower. The cottage smells like morning. You make coffee, and while it brews, you think about how to spend today.`
+    ],
+    choices: [
+      { text: "Check out the community garden you noticed on your walk.", label: "Garden", next: "community_garden", effects: { connections: 1, warmth: 1 } },
+      { getText: function() { return flag('library_plan') ? "Go to the library — it's Tuesday!" : "Find the library. Every good town has one worth finding."; }, label: "Library", next: "library", effects: { warmth: 1, solitude: 1 } },
+      { getText: function() { return flag('met_emile') ? "Knock on Emile's door and ask about his garden." : "Wander to the little park at the end of Elm Street."; }, getLabel: function() { return flag('met_emile') ? "Visit Emile" : "Park"; }, getNext: function() { return flag('met_emile') ? "emile_garden_visit" : "elm_park"; }, effects: { connections: 1, warmth: 1 } }
+    ]
+  },
+
+  // ── LIBRARY ──────────────────────────────────────────────
+  library: {
+    location: "📖 Millbrook Public Library",
+    day: "Day 2",
+    text: [
+      `The library is a converted Victorian house, all bay windows and wooden floors that creak politely. The sign by the door says: <em>Hours: Usually 9–5. Sometimes 10–4. Closed if Agnes is unwell.</em>`,
+      `Agnes, presumably, is well today.`,
+      `Two cats occupy the reading room with sovereign confidence. A tabby is asleep on the periodicals. A grey one watches you from a chair with professional suspicion.`
+    ],
+    speaker: "The librarian (from behind a cart of books)",
+    dialogue: `"The grey one is Camus. He warms up eventually. The tabby is just called Gerald. Gerald does not warm up."`,
+    choices: [
+      { text: "Attempt to befriend Camus.", label: "Try with Camus", next: "camus_cat", effects: { warmth: 2 } },
+      { text: "Find a good chair and read for the morning.", label: "Read quietly", next: "library_read", effects: { solitude: 2, warmth: 1 } },
+      { text: "Ask the librarian about local history.", label: "Ask about the town", next: "library_history", effects: { connections: 1, warmth: 1 } }
+    ]
+  },
+
+  camus_cat: {
+    location: "📖 Millbrook Library",
+    day: "Day 2",
+    text: [
+      `You sit near Camus's chair and don't look directly at him — a technique you learned from an article or possibly another cat. After eleven minutes (you count), he steps into your lap with an air of doing you an enormous favor.`,
+      `The librarian, whose name is Agnes, brings you a cup of tea without being asked.`
+    ],
+    speaker: "Agnes",
+    dialogue: `"He never does that. You must have good energy. Or smell like something he approves of."`,
+    choices: [
+      { text: "Spend the morning here. This is the best thing that's happened all week.", label: "Stay a while", next: "library_read", effects: { warmth: 2, solitude: 1 }, flag: "camus_friend" }
+    ]
+  },
+
+  library_read: {
+    location: "📖 Millbrook Library",
+    day: "Day 2 · Morning",
+    getText: function() { return [
+      "You read for two hours in a chair by the window, the town moving quietly outside the glass. " + (flag('camus_friend') ? 'Camus stays in your lap the entire time.' : ''),
+      "When you leave, Agnes hands you a library card she has already filled out with your name.",
+    ]; },
+    speaker: "Agnes",
+    dialogue: "\"Leo from The Nook mentioned you had moved in. We are a small town. Word travels at the speed of good gossip.\"",
+    choices: [
+      { text: "Head to the farmer's market — it's Saturday, apparently.", label: "Market day!", getNext: function() { return (flag('market_planned') || flag('market_job')) ? "market_with_hazel" : "market_discover"; } }
+    ]
+  },
+
+  library_history: {
+    location: "📖 Millbrook Library",
+    day: "Day 2",
+    text: [
+      `Agnes is delighted you asked. She takes you to a shelf of local history and hands you a slim volume with a green cloth cover.`
+    ],
+    speaker: "Agnes",
+    dialogue: `"Millbrook was founded by three families who couldn't agree on anything except the location. That spirit of productive disagreement continues to this day. The town council meetings are riveting."`,
+    choices: [
+      { text: "Borrow the book and ask if she recommends the council meetings.", label: "Council meetings?", next: "library_council", effects: { connections: 1, warmth: 1 } },
+      { text: "Borrow the book and settle into a chair to read.", label: "Read the history", next: "library_read", effects: { solitude: 1, warmth: 1 } }
+    ]
+  },
+
+  library_council: {
+    location: "📖 Millbrook Library",
+    day: "Day 2",
+    speaker: "Agnes",
+    dialogue: `"Oh, absolutely. Last month they argued for forty minutes about the geraniums outside the post office. The month before that was a genuine philosophical debate about whether the park bench faces the right direction. I take notes."`,
+    text: [],
+    choices: [
+      { text: "This town is perfect. Head to the market.", label: "On to the market", getNext: function() { return (flag('market_planned') || flag('market_job')) ? "market_with_hazel" : "market_discover"; }, effects: { warmth: 1 } }
+    ]
+  },
+
+  // ── COMMUNITY GARDEN ─────────────────────────────────────
+  community_garden: {
+    location: "🌱 Community Garden · Oak Lane",
+    day: "Day 2",
+    text: [
+      `The community garden is a cheerful chaos of raised beds, mismatched tools, and handwritten signs telling you not to harvest the squash until it's ready (someone has drawn a picture of a sad squash, incorrectly harvested).`,
+      `A woman in a wide-brimmed hat is kneeling at a bed of herbs. She has paint under her nails.`
+    ],
+    speaker: "The woman",
+    dialogue: `"Oh. Hello. I didn't think anyone else came here on Thursdays. I like it for that reason. I'm Petra, by the way."`,
+    choices: [
+      { text: `"I'm new. I think someone mentioned you — are you the painter on Birch Lane?"`, label: "Make the connection", next: "petra_intro", effects: { connections: 2, warmth: 1 }, flag: "met_petra" },
+      { text: "Introduce yourself and ask if she minds the company.", label: "Gentle intro", next: "petra_gentle", effects: { connections: 1, warmth: 1 }, flag: "met_petra" }
+    ]
+  },
+
+  petra_intro: {
+    location: "🌱 Community Garden",
+    day: "Day 2",
+    text: [
+      `She sits back on her heels and looks at you with amused suspicion.`
+    ],
+    speaker: "Petra",
+    dialogue: `"Hazel told you about me. Or possibly Emile. Was it about the loneliness? Because whoever said I was lonely was projecting."`,
+    text2: `There's no heat in it — she's smiling despite herself.`,
+    choices: [
+      { text: `"They said you were a wonderful painter who was very private. That's all."`, label: "Graceful recovery", next: "petra_garden_talk", effects: { connections: 2, warmth: 2 } },
+      { text: `"They said you were someone worth knowing."`, label: "Simple honesty", next: "petra_garden_talk", effects: { connections: 2, warmth: 1 } }
+    ]
+  },
+
+  petra_gentle: {
+    location: "🌱 Community Garden",
+    day: "Day 2",
+    text: [
+      `She considers you for a moment, then nods.`
+    ],
+    speaker: "Petra",
+    dialogue: `"I don't mind. I'm Petra. I paint. This is my rosemary — I have no idea why I'm growing it, I never cook with it, but it seems happy here."`,
+    choices: [
+      { text: "Sit nearby and start pulling weeds from an empty bed.", label: "Just be present", next: "petra_garden_talk", effects: { connections: 1, warmth: 2 } }
+    ]
+  },
+
+  petra_garden_talk: {
+    location: "🌱 Community Garden",
+    day: "Day 2",
+    text: [
+      `You spend an hour in the garden with Petra. She doesn't talk constantly, which you appreciate. But when she does talk — about color, about what it feels like when a painting is almost right and not yet, about the light in Millbrook in October — it's worth listening to.`
+    ],
+    speaker: "Petra",
+    dialogue: `"You should come see the studio sometime. I warn you, it's cluttered and smells like linseed oil. Most people find it charming. A few find it oppressive. You seem like the charming type."`,
+    choices: [
+      { text: `"I'd love that."`, label: "Accept", next: "market_discover", effects: { connections: 2, warmth: 1 }, flag: "petra_studio_invite" },
+      { text: `"Maybe when I'm more settled — but yes."`, label: "Soon", next: "market_discover", effects: { connections: 1, warmth: 1 } }
+    ]
+  },
+
+  // ── EMILE GARDEN ─────────────────────────────────────────
+  emile_garden_visit: {
+    location: "🌿 Emile's Garden · Next Door",
+    day: "Day 2",
+    text: [
+      `Emile's garden is the most carefully loved space you've seen outside a botanical garden. He's there already, on his knees, talking quietly to the tomato plants. He doesn't seem embarrassed when you appear.`
+    ],
+    speaker: "Emile",
+    dialogue: `"They grow better if you talk to them. This one I call Bernard — he's difficult but worth it. Come, I'll show you the rest."`,
+    choices: [
+      { text: "Follow him on the full tour.", label: "Garden tour", next: "emile_tour", effects: { connections: 2, warmth: 2 } }
+    ]
+  },
+
+  emile_tour: {
+    location: "🌿 Emile's Garden",
+    day: "Day 2",
+    text: [
+      `The tour takes forty minutes and involves learning the name and biography of every significant plant. Bernard the tomato. The rose that came from a cutting from his wife's childhood home. The mint that has escaped and conquered and to which Emile has made a kind of peace.`
+    ],
+    speaker: "Emile",
+    dialogue: `"I'll give you some cuttings for your windowsills. The cottage had good growing energy before — I'd like to see it again."`,
+    choices: [
+      { text: "Accept gratefully. Head to the market with your new cuttings.", label: "To the market", next: "market_discover", effects: { connections: 1, warmth: 1 } }
+    ]
+  },
+
+  elm_park: {
+    location: "🌳 Elm Street Park",
+    day: "Day 2",
+    text: [
+      `The park is a triangle of green between three streets, anchored by an old oak that has clearly been there longer than anything else in town. Someone has tied a rope swing to it.`,
+      `You sit on the bench that the town council, apparently, disagreed about the orientation of. It does face a rather lovely direction.`
+    ],
+    choices: [
+      { text: "Watch the town for a while. Then head to the farmer's market.", label: "Observe then market", next: "market_discover", effects: { solitude: 1, warmth: 1 } }
+    ]
+  },
+
+  // ── MARKET ───────────────────────────────────────────────
+  market_with_hazel: {
+    location: "🛒 Saturday Market · Town Square",
+    day: "Saturday · Early Morning",
+    text: [
+      `You arrive at 7am as Hazel instructed. She is already there, the cinnamon rolls golden and stacked, the table looking like a magazine spread.`
+    ],
+    speaker: "Hazel",
+    dialogue: `"You came! Good. Take this apron. The rush starts at 8 and it is a genuine rush."`,
+    text2: `The next two hours are a warm blur of brown paper bags, exact change, and the word 'delicious' said in seventeen different ways. You meet half the town across a table of pastries. It is, improbably, one of the best mornings you've had in years.`,
+    choices: [
+      { text: "Walk the market after the rush, properly this time.", label: "Explore the market", next: "market_wander", effects: { connections: 2, warmth: 2 } }
+    ]
+  },
+
+  market_discover: {
+    location: "🛒 Saturday Market · Town Square",
+    day: "Saturday",
+    text: [
+      `The market fills the town square with color and noise and the smell of fresh bread. You wander through it slowly, tasting a piece of honey on a toothpick, admiring vegetables arranged with more care than strictly necessary.`,
+      `Hazel waves at you from her table. Several people who have clearly already heard about you introduce themselves.`
+    ],
+    choices: [
+      { text: "Stop at the honey stand and meet Mr. Cheung.", label: "Meet Mr. Cheung", next: "market_cheung", effects: { connections: 1, warmth: 1 } },
+      { text: "Find a bench with market food and eat in the sun.", label: "Sit and eat", next: "market_eat", effects: { warmth: 2, solitude: 1 } }
+    ]
+  },
+
+  market_wander: {
+    location: "🛒 Saturday Market",
+    day: "Saturday · Mid-Morning",
+    text: [
+      `With the apron off and a cinnamon roll in hand, you walk the market properly. Everyone seems to know you already — apparently working Hazel's table is an effective introduction.`
+    ],
+    choices: [
+      { text: "Stop at the honey stand — Hazel mentioned Mr. Cheung.", label: "Honey stand", next: "market_cheung", effects: { connections: 1, warmth: 1 } },
+      { text: "Find Petra or Leo if they're here.", label: "Find familiar faces", next: "market_friends", effects: { connections: 2, warmth: 1 } }
+    ]
+  },
+
+  market_cheung: {
+    location: "🍯 Mr. Cheung's Honey Stand",
+    day: "Saturday",
+    text: [
+      `Mr. Cheung is ninety-one if he's a day, and he tells you about his bees for twenty-two minutes without pause. It is genuinely fascinating.`
+    ],
+    speaker: "Mr. Cheung",
+    dialogue: `"Each hive has a personality. This clover honey — that's from my gentler hive. The wildflower is from a hive that I describe as 'spirited.' You'll know the difference."`,
+    choices: [
+      { text: "Buy both jars. You'll know the difference.", label: "Buy both", next: "ending_branch", effects: { connections: 1, warmth: 2 } }
+    ]
+  },
+
+  market_eat: {
+    location: "🛒 Saturday Market",
+    day: "Saturday",
+    text: [
+      `You find a bench in the sun with a paper bag of pastries and a small pot of jam and spend a quiet hour eating and watching the market move around you. The town feels, from here, like a living thing — unhurried and full.`,
+      `This, you think, was why you came here.`
+    ],
+    choices: [
+      { text: "Head home, content.", label: "Walk home", next: "ending_branch", effects: { warmth: 2, solitude: 1 } }
+    ]
+  },
+
+  market_friends: {
+    location: "🛒 Saturday Market",
+    day: "Saturday",
+    getText: function() { return [
+      (flag('met_petra') ? 'You find Petra at a small table selling prints of her paintings.' : 'Leo from The Nook has a table with vintage finds. He waves you over enthusiastically.') + (flag('met_emile') ? ' Emile is there too, proudly selling tomatoes.' : ''),
+      "You spend the rest of the morning with people who are starting to feel familiar."
+    ]; },
+    choices: [
+      { text: "Walk home feeling genuinely good.", label: "Head home", next: "ending_branch", effects: { connections: 1, warmth: 2 } }
+    ]
+  },
+
+  // ── ENDINGS ──────────────────────────────────────────────
+  ending_branch: {
+    location: "🌅 Millbrook · Three Weeks Later",
+    day: "Week 3",
+    text: [
+      `Three weeks pass the way weeks do in a new place — faster than expected, full of small discoveries. The cottage is properly yours now. You know which floorboard creaks and have decided you like it.`
+    ],
+    choices: [
+      { text: "Reflect on what Millbrook has become for you.", label: "Reflect", next: () => {
+        if (state.connections >= 8) return "ending_connected";
+        if (state.solitude >= 6) return "ending_solitude";
+        return "ending_balanced";
+      }}
+    ]
+  },
+
+  ending_connected: {
+    location: "🌿 Millbrook · Your New Life",
+    day: "One Month In",
+    ending: "cozy",
+    endingLabel: "The Woven Life",
+    getText: function() { return [
+      "You have become, without quite meaning to, a person Millbrook knows. Hazel saves you a scone on Tuesday mornings. " + (flag('met_emile') ? "Emile's garden has a corner that is unofficially yours to tend. " : "") + (flag('met_petra') ? "You have been to Petra's studio three times; she has started painting your portrait in secret. " : "") + (flag('met_leo') ? "Leo has started saving crosswords for you to finish together." : ""),
+      "You did not expect to find a community so quickly. You are not sure you expected to find one at all.",
+      "<em>On a Tuesday evening — Camus in your lap, tea cooling on the side table, the sound of Emile's radio drifting through the window — you think: this is the right kind of life. Not loud or grand. Just yours, and warm, and full of good people.</em>"
+    ]; },
+    choices: [
+      { text: "Begin again with a new story →", label: "Play again", next: "__restart__" }
+    ]
+  },
+
+  ending_solitude: {
+    location: "🌙 Millbrook · Autumn",
+    day: "Six Weeks In",
+    ending: "bittersweet",
+    endingLabel: "The Still Life",
+    text: [
+      `Millbrook has given you what you came for: quiet. Real quiet, the kind that isn't empty but full — of seasons changing, of one's own thoughts having room to breathe.`,
+      `You know the town in the way you know a painting you love: its shapes and lights, not all its stories. The bookshop woman knows your preferences. Emile nods from his garden. Agnes keeps a chair free in the library.`,
+      `<em>On an October afternoon, sitting with tea and a book as the maples outside go gold, you feel something settle in you. Not loneliness — you've learned the difference. Just the good solitude of a person who has chosen their life carefully, and is living it.</em>`
+    ],
+    choices: [
+      { text: "Begin again with a new story →", label: "Play again", next: "__restart__" }
+    ]
+  },
+
+  ending_balanced: {
+    location: "🌤️ Millbrook · A Quiet Tuesday",
+    day: "A Month In",
+    ending: "happy",
+    endingLabel: "The Just-Right Life",
+    getText: function() { return [
+      "A month in, Millbrook fits the way a good coat fits: not too tight, not too loose. You have found your rhythms.",
+      "Saturday markets. " + ((flag('library_plan') || flag('camus_friend')) ? 'Tuesday afternoons at the library with Camus.' : 'Wednesday mornings for longer walks.') + " Evenings that are yours entirely.",
+      "<em>You are making something here. Not quickly — you have learned that good things in Millbrook happen at their own pace. But surely. Stitch by stitch, cup by cup, conversation by conversation.</em>",
+      "<em>A quiet life. The right kind, it turns out.</em>"
+    ]; },
+    choices: [
+      { text: "Begin again with a new story →", label: "Play again", next: "__restart__" }
+    ]
+  }
+};
+
+// =====================
+// ENGINE
+// =====================
+function startGame() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('scene-card').style.display = 'block';
+  state = { scene: null, day: 1, connections: 0, warmth: 0, solitude: 0, history: [], flags: {}, sceneCount: 0, maxScenes: 20 };
+  goTo('arrival');
+}
+
+function goTo(sceneId) {
+  if (sceneId === '__restart__') {
+    document.getElementById('scene-card').style.display = 'none';
+    document.getElementById('title-screen').style.display = 'block';
+    return;
+  }
+  state.history.push(sceneId);
+  state.scene = sceneId;
+  state.sceneCount++;
+  const scene = scenes[sceneId];
+  if (!scene) return;
+
+  updateStats();
+  renderScene(scene);
+}
+
+function applyEffects(effects, flagKey) {
+  if (!effects) return;
+  if (effects.connections) state.connections += effects.connections;
+  if (effects.warmth) state.warmth += effects.warmth;
+  if (effects.solitude) state.solitude += effects.solitude;
+}
+
+function updateStats() {
+  document.getElementById('connections-val').textContent = state.connections;
+  document.getElementById('warmth-val').textContent = state.warmth;
+  document.getElementById('solitude-val').textContent = state.solitude;
+}
+
+function renderScene(scene) {
+  document.getElementById('scene-location').textContent = scene.location || '📍 Millbrook';
+
+  const body = document.getElementById('scene-body');
+  body.classList.remove('fade-in');
+  void body.offsetWidth;
+  body.classList.add('fade-in');
+
+  let html = '';
+  if (scene.day) html += `<div class="scene-day">${scene.day}</div>`;
+
+  if (scene.ending) {
+    const cls = `ending-${scene.ending}`;
+    html += `<div><span class="ending-badge ${cls}">✦ ${scene.endingLabel}</span></div>`;
+  }
+
+  const textArr = scene.getText ? scene.getText() : (scene.text || []);
+  textArr.forEach(t => {
+    html += `<p class="scene-text">${t}</p>`;
+  });
+
+  if (scene.speaker) {
+    html += `<p class="speaker">${scene.speaker}</p>`;
+    html += `<p class="dialogue">${scene.dialogue}</p>`;
+  }
+
+  if (scene.text2) html += `<p class="scene-text" style="margin-top:16px;">${scene.text2}</p>`;
+
+  body.innerHTML = html;
+
+  // Choices
+  const container = document.getElementById('choices-container');
+  container.innerHTML = '';
+
+  const choices = scene.choices || [];
+  choices.forEach((choice, i) => {
+    const choiceText = choice.getText ? choice.getText() : choice.text;
+    const choiceLabel = choice.getLabel ? choice.getLabel() : choice.label;
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-label">${choiceLabel || ('Option ' + (i + 1))}</span>${choiceText}`;
+    btn.onclick = () => {
+      applyEffects(choice.effects);
+      if (choice.flag) setFlag(choice.flag);
+      let next = choice.getNext ? choice.getNext() : choice.next;
+      if (typeof next === 'function') next = next();
+      goTo(next);
+    };
+    container.appendChild(btn);
+  });
+
+  // Progress
+  const progress = document.getElementById('progress-bar');
+  progress.innerHTML = '';
+  const total = 12;
+  for (let i = 0; i < total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' + (i < state.sceneCount - 1 ? ' done' : i === state.sceneCount - 1 ? ' current' : '');
+    progress.appendChild(dot);
+  }
+}
+</script>
+</body>
+</html>
